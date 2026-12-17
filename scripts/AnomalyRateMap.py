@@ -5,6 +5,11 @@ import matplotlib.ticker as mticker
 import contextily as cx
 from pyproj import Transformer
 import mplcursors
+import zipfile
+from pathlib import Path
+
+OUTPUTS = Path(__file__).resolve().parent.parent / "outputs"
+SCORES_ZIP = OUTPUTS / "anomaly_scores.zip"
 
 # ── Constants ──────────────────────────────────────────────────────────────────
 TOTAL_OBS      = 1_093_203
@@ -15,16 +20,15 @@ CLIP_PP = 0.05   # colorbar clip at ±5 percentage points
 
 # ── Load full dataset (for deviation heatmap) ─────────────────────────────────
 print("Loading observation dataset...")
-full_df = pd.read_csv(
-    "anomaly_scores 2.csv",
-    usecols=["LATITUDE", "LONGITUDE", "REVIEWED"]
-)
+with zipfile.ZipFile(SCORES_ZIP) as _zf:
+    with _zf.open("anomaly_scores.csv") as _csv:
+        full_df = pd.read_csv(_csv, usecols=["LATITUDE", "LONGITUDE", "REVIEWED"])
 full_df = full_df.dropna(subset=["LATITUDE", "LONGITUDE"])
 print(f"  {len(full_df):,} observations | {TOTAL_REVIEWED:,} ground-truth anomalies ({EXPECTED_RATE*100:.3f}%)")
 full_df["deviation"] = (full_df["REVIEWED"] == 1).astype(float) - EXPECTED_RATE
 
 # ── Load top-100 model anomalies ──────────────────────────────────────────────
-top_100_df = pd.read_csv("top_anomalies.csv").nsmallest(100, "anomaly_rank")
+top_100_df = pd.read_csv(OUTPUTS / "top_anomalies.csv").nsmallest(100, "anomaly_rank")
 
 # ── Coordinate Transform ───────────────────────────────────────────────────────
 transformer = Transformer.from_crs("EPSG:4326", "EPSG:3857", always_xy=True)

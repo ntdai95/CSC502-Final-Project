@@ -3,6 +3,11 @@ import matplotlib.pyplot as plt
 import contextily as cx
 from pyproj import Transformer
 import mplcursors
+import zipfile
+from pathlib import Path
+
+OUTPUTS = Path(__file__).resolve().parent.parent / "outputs"
+SCORES_ZIP = OUTPUTS / "anomaly_scores.zip"
 
 # ── Build TAXON CONCEPT ID → species name lookup from raw eBird file ──────────
 # Read only the 3 needed columns in chunks to avoid loading the 11 GB file fully.
@@ -29,11 +34,13 @@ print(f"  {len(taxon_lookup):,} unique species found.")
 
 # ── Data Loading ──────────────────────────────────────────────────────────────
 print("Loading full observation dataset for density background...")
-full_df = pd.read_csv("anomaly_scores 2.csv", usecols=["LATITUDE", "LONGITUDE"])
+with zipfile.ZipFile(SCORES_ZIP) as _zf:
+    with _zf.open("anomaly_scores.csv") as _csv:
+        full_df = pd.read_csv(_csv, usecols=["LATITUDE", "LONGITUDE"])
 full_df = full_df.dropna(subset=["LATITUDE", "LONGITUDE"])
 print(f"  {len(full_df):,} total observations loaded.")
 
-top_100_df = pd.read_csv("top_anomalies.csv").nsmallest(100, "anomaly_rank")
+top_100_df = pd.read_csv(OUTPUTS / "top_anomalies.csv").nsmallest(100, "anomaly_rank")
 
 # Attach species names
 top_100_df["common_name"]     = top_100_df["TAXON CONCEPT ID"].map(lambda t: taxon_lookup.get(t, ("Unknown", ""))[0])
