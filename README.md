@@ -7,7 +7,11 @@ This project was completed by a team of three for Systems for Massive Datasets (
 - Identified geographic swamping in dense regions and proposed rank transformation plus local density subsampling.
 
 [**Final Report (PDF)**](papers/Final%20Report.pdf) &nbsp;·&nbsp;
-[**Final Presentation (PDF)**](papers/Final%20Presentation.pdf)
+[**Final Presentation (PDF)**](papers/Final%20Presentation.pdf) &nbsp;·&nbsp;
+[**Errata**](papers/ERRATA.md)
+
+The report is kept as submitted. Its abstract attributes the algorithm to PySpark;
+the implementation is in NumPy, with PySpark upstream of the model. See the errata.
 
 <details>
 <summary><b>Contents</b></summary>
