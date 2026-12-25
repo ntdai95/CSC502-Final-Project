@@ -1,4 +1,4 @@
-# Errata — Final Report
+# Errata: Final Report
 
 The report in this folder is the version submitted for CSC 502 on 6 September 2026
 by Dai Ngo Tan, Naomi Phan and Jeremy Perkins. It is kept as submitted. The
